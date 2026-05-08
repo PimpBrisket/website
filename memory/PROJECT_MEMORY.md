@@ -1,0 +1,56 @@
+# Project Memory
+
+Future AI agents should read this first.
+
+## Vision
+
+Life RPG is a privacy-first, game-style life management PWA. Users track real-life progress through private personal modules such as Work, Money, School, Fitness, Hobbies, Events, Pets, and Personal Hygiene.
+
+The app should feel like self-improvement RPG software, not a social competition app.
+
+## Tech Stack
+
+- Next.js App Router
+- TypeScript
+- Tailwind CSS
+- Supabase placeholders for auth/database
+- PWA manifest structure
+- `@supabase/supabase-js` installed for future integration
+
+## Privacy Rules
+
+- User data should be private to the user's account.
+- Collect only what is needed to run selected features.
+- Do not claim "zero data collection."
+- No ads, analytics, tracking pixels, selling data, public rankings, or competitive comparison systems.
+- Do not hardcode secrets or API keys.
+- Recovery/security keys must not be stored in plain text.
+
+## Current MVP Scope
+
+- Dashboard foundation.
+- Module picker/onboarding placeholder.
+- Work module placeholder.
+- Money module placeholder.
+- Private achievements placeholder.
+- Notification preferences placeholder.
+- Privacy page.
+- Documentation and memory system.
+
+## Current Implemented Features
+
+- Next.js/Tailwind project scaffold.
+- PWA manifest and app metadata.
+- Dashboard route at `/`.
+- Auth setup placeholder at `/auth`.
+- Module picker placeholder at `/onboarding`.
+- Work module route at `/modules/work`.
+- Money module route at `/modules/money`.
+- Achievements route at `/achievements`.
+- Notification preferences route at `/notifications`.
+- Privacy route at `/privacy`.
+- Typed placeholder data in `src/lib/`.
+
+## Current Status
+
+Initial MVP foundation scaffolded on 2026-05-08. Lint, typecheck, and production build passed. Most product logic is intentionally placeholder-only until Supabase auth, database schema, and persistence are designed.
