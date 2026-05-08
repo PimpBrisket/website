@@ -7,7 +7,7 @@
 - Dashboard uses sample selected modules: Work and Money.
 - Dashboard XP remains a visual starter state and does not persist.
 - Dashboard shows empty states for reminders and milestones until real data exists.
-- Work form, schedule assignments, custom shifts, payday month/day input, and resignation state are local UI state only and reset on refresh.
+- Work form, schedule assignments, custom shifts, next payday, and resignation state save to `localStorage` only; they are not synced across devices or accounts.
 - Money module has no finance logic.
 - Achievements are static visual records and do not unlock from real events yet.
 - Notification preferences do not persist and do not send real notifications.

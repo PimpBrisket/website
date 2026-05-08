@@ -78,3 +78,29 @@
 ### Next
 
 - Map local Work schedule, shifts, and derived payday data to a Supabase schema with row-level security.
+
+## 2026-05-08 Work Save And Calendar Polish
+
+### Attempted
+
+- Focused fix pass for Work saving, calendar clarity, payday UX, and less technical user-facing copy.
+
+### Completed
+
+- Added MVP local saving for Work data with `localStorage`.
+- Added autosave-style saved feedback and a clear `Save Career` button.
+- Replaced split payday inputs with one friendly `Next payday` field using values like `1/14`.
+- Kept silent upcoming-year inference and friendly invalid-date feedback.
+- Cleaned the weekly calendar so day cards show only shift names.
+- Made saved shifts look more like reusable shift cards.
+- Renamed Work copy toward Career Setup, Weekly Missions, Shift Board, Payday Log, and Career Wins.
+- Kept two-weeks notice hidden until a resignation date is entered.
+
+### Failed Or Skipped
+
+- Real Supabase persistence and account sync remain intentionally unbuilt.
+- No secrets or auth data are stored locally.
+
+### Next
+
+- Replace local Work saving with private Supabase-backed persistence after schema and row-level security are designed.

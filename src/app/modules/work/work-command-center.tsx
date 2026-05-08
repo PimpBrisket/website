@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   BadgeDollarSign,
   BellRing,
@@ -55,16 +55,74 @@ import {
 
 const inputClass =
   "h-11 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm";
+const WORK_STORAGE_KEY = "life-rpg.work.v1";
+
+type SaveStatus = "idle" | "saving" | "saved";
+
+type SavedWorkData = {
+  assignments: ScheduleAssignments;
+  companyName: string;
+  jobStatus: (typeof jobStatuses)[number];
+  jobTitle: string;
+  payCycle: string;
+  payRate: string;
+  paydayInput: string;
+  resignationDate: string;
+  shiftTemplates: ShiftTemplate[];
+  startDate: string;
+  twoWeeksNotice: boolean;
+};
+
+function parsePaydayInput(value: string) {
+  const match = value.trim().match(/^(\d{1,2})\/(\d{1,2})$/);
+
+  if (!match) {
+    return null;
+  }
+
+  return inferUpcomingDateFromMonthDay(Number(match[1]), Number(match[2]));
+}
+
+function formatPaydayDisplay(date: Date) {
+  const currentYear = new Date().getFullYear();
+  return date.getFullYear() === currentYear
+    ? formatMonthDay(date)
+    : formatFullDate(date);
+}
+
+function isSavedWorkData(value: unknown): value is SavedWorkData {
+  if (!value || typeof value !== "object") {
+    return false;
+  }
+
+  const data = value as Partial<SavedWorkData>;
+  return (
+    typeof data.companyName === "string" &&
+    typeof data.jobTitle === "string" &&
+    typeof data.jobStatus === "string" &&
+    (jobStatuses as readonly string[]).includes(data.jobStatus) &&
+    typeof data.startDate === "string" &&
+    typeof data.payRate === "string" &&
+    typeof data.payCycle === "string" &&
+    typeof data.paydayInput === "string" &&
+    typeof data.resignationDate === "string" &&
+    typeof data.twoWeeksNotice === "boolean" &&
+    Array.isArray(data.shiftTemplates) &&
+    Boolean(data.assignments && typeof data.assignments === "object")
+  );
+}
 
 export function WorkCommandCenter() {
   const [companyName, setCompanyName] = useState("");
   const [jobTitle, setJobTitle] = useState("");
-  const [jobStatus, setJobStatus] = useState(workSnapshot.status);
+  const [jobStatus, setJobStatus] =
+    useState<(typeof jobStatuses)[number]>(
+      workSnapshot.status as (typeof jobStatuses)[number],
+    );
   const [startDate, setStartDate] = useState("");
   const [payRate, setPayRate] = useState("");
   const [payCycle, setPayCycle] = useState("Bi-weekly");
-  const [paydayMonth, setPaydayMonth] = useState("");
-  const [paydayDay, setPaydayDay] = useState("");
+  const [paydayInput, setPaydayInput] = useState("");
   const [resignationDate, setResignationDate] = useState("");
   const [twoWeeksNotice, setTwoWeeksNotice] = useState(false);
   const [weekStart, setWeekStart] = useState(() => getWeekStart(new Date()));
@@ -77,17 +135,96 @@ export function WorkCommandCenter() {
   const [selectedShiftId, setSelectedShiftId] = useState("");
   const [shiftTemplates, setShiftTemplates] = useState<ShiftTemplate[]>([]);
   const [assignments, setAssignments] = useState<ScheduleAssignments>({});
+  const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
+  const [hasLoadedSavedData, setHasLoadedSavedData] = useState(false);
+
+  useEffect(() => {
+    const timeoutId = window.setTimeout(() => {
+      const raw = window.localStorage.getItem(WORK_STORAGE_KEY);
+
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+
+          if (isSavedWorkData(parsed)) {
+            setCompanyName(parsed.companyName);
+            setJobTitle(parsed.jobTitle);
+            setJobStatus(parsed.jobStatus);
+            setStartDate(parsed.startDate);
+            setPayRate(parsed.payRate);
+            setPayCycle(parsed.payCycle);
+            setPaydayInput(parsed.paydayInput);
+            setResignationDate(parsed.resignationDate);
+            setTwoWeeksNotice(parsed.twoWeeksNotice);
+            setShiftTemplates(parsed.shiftTemplates);
+            setAssignments(parsed.assignments);
+            setSaveStatus("saved");
+          }
+        } catch {
+          window.localStorage.removeItem(WORK_STORAGE_KEY);
+        }
+      }
+
+      setHasLoadedSavedData(true);
+    }, 0);
+
+    return () => window.clearTimeout(timeoutId);
+  }, []);
+
+  const saveData = useMemo<SavedWorkData>(
+    () => ({
+      assignments,
+      companyName,
+      jobStatus,
+      jobTitle,
+      payCycle,
+      payRate,
+      paydayInput,
+      resignationDate,
+      shiftTemplates,
+      startDate,
+      twoWeeksNotice,
+    }),
+    [
+      assignments,
+      companyName,
+      jobStatus,
+      jobTitle,
+      payCycle,
+      payRate,
+      paydayInput,
+      resignationDate,
+      shiftTemplates,
+      startDate,
+      twoWeeksNotice,
+    ],
+  );
+
+  function persistWorkData(status: SaveStatus = "saved") {
+    window.localStorage.setItem(WORK_STORAGE_KEY, JSON.stringify(saveData));
+    setSaveStatus(status);
+  }
+
+  useEffect(() => {
+    if (!hasLoadedSavedData) {
+      return;
+    }
+
+    const timeoutId = window.setTimeout(() => {
+      window.localStorage.setItem(WORK_STORAGE_KEY, JSON.stringify(saveData));
+      setSaveStatus("saved");
+    }, 450);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [hasLoadedSavedData, saveData]);
 
   const nextPayday = useMemo(() => {
-    if (!paydayMonth || !paydayDay) {
+    if (!paydayInput.trim()) {
       return null;
     }
 
-    return inferUpcomingDateFromMonthDay(
-      Number(paydayMonth),
-      Number(paydayDay),
-    );
-  }, [paydayDay, paydayMonth]);
+    return parsePaydayInput(paydayInput);
+  }, [paydayInput]);
 
   const weekDays = useMemo(() => getWeekDays(weekStart), [weekStart]);
   const selectedShift = assignments[selectedDateKey] ?? null;
@@ -119,7 +256,10 @@ export function WorkCommandCenter() {
         nextShiftEntry[1].name
       }`
     : "No schedule set";
-  const nextPaydayLabel = nextPayday ? formatFullDate(nextPayday) : "No payday set";
+  const nextPaydayLabel = nextPayday
+    ? formatPaydayDisplay(nextPayday)
+    : "No payday set";
+  const paydayError = paydayInput.trim() && !nextPayday ? "Use a date like 1/14." : "";
 
   function addShiftTemplate() {
     if (!shiftName.trim() || !shiftStart || !shiftEnd) {
@@ -176,11 +316,11 @@ export function WorkCommandCenter() {
           <div>
             <Badge tone="emerald">Career path</Badge>
             <h1 className="mt-4 text-4xl font-black tracking-normal">
-              Work Command Center
+              Career Path
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-200">
-              Keep your work path, pay rhythm, schedule, and career wins in one
-              private place.
+              Plan shifts, track payday rhythm, and keep career wins in one
+              personal place.
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
               {jobStatuses.map((status) => (
@@ -215,9 +355,9 @@ export function WorkCommandCenter() {
             </div>
             <div className="mt-5">
               <ProgressBar
-                label="Career path readiness"
+                label="Career path"
                 value={readinessScore}
-                detail="Readiness only reflects fields you have filled in this session."
+                detail="Progress grows as your career path takes shape."
               />
             </div>
           </div>
@@ -240,7 +380,7 @@ export function WorkCommandCenter() {
           icon={CircleDollarSign}
           label="Next payday"
           value={nextPaydayLabel}
-          detail="Enter month and day; the year is inferred."
+          detail="Add a payday like 1/14."
           tone="amber"
         />
         <StatCard
@@ -252,21 +392,21 @@ export function WorkCommandCenter() {
         />
         <StatCard
           icon={BellRing}
-          label="Derived reminders"
+          label="Reminders"
           value={reminders.length ? `${reminders.length} ready` : "None yet"}
           detail={
             reminders.length
-              ? "Based on schedule and payday inputs."
-              : "Add schedule or payday data first."
+              ? "Ready from your shift board and payday."
+              : "Plan a shift or add payday first."
           }
           tone="rose"
         />
       </section>
 
       <section>
-        <SectionIntro eyebrow="Path map" title="Work Sections">
-          The Work module stays simple, but each area now depends on data the
-          user actually enters.
+        <SectionIntro eyebrow="Career map" title="Work Sections">
+          Keep the page focused: career setup, weekly missions, payday, wins,
+          and rewards.
         </SectionIntro>
         <div className="flex gap-2 overflow-x-auto pb-1">
           {workSections.map((section) => (
@@ -286,13 +426,12 @@ export function WorkCommandCenter() {
           <div className="flex items-start gap-3">
             <IconFrame icon={ClipboardList} tone="emerald" />
             <div>
-              <Badge tone="emerald">Overview</Badge>
+              <Badge tone="emerald">Career</Badge>
               <h2 className="mt-3 text-2xl font-black tracking-normal text-slate-950">
-                Role Profile
+                Career Setup
               </h2>
               <p className="mt-2 text-sm leading-6 text-slate-600">
-                These details stay local for now. They are displayed immediately
-                only where they can be honestly derived from your input.
+                Add the basics that shape your work path.
               </p>
             </div>
           </div>
@@ -333,7 +472,7 @@ export function WorkCommandCenter() {
               </Field>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-[1fr_0.8fr_0.8fr]">
+            <div className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
               <Field label="Pay cycle">
                 <select
                   value={payCycle}
@@ -345,35 +484,26 @@ export function WorkCommandCenter() {
                   ))}
                 </select>
               </Field>
-              <Field label="Next pay month" hint="Use numbers 1-12.">
+              <Field label="Next payday" hint={paydayError || undefined}>
                 <input
-                  type="number"
-                  min="1"
-                  max="12"
-                  value={paydayMonth}
-                  onChange={(event) => setPaydayMonth(event.target.value)}
-                  placeholder="1"
+                  value={paydayInput}
+                  onChange={(event) => setPaydayInput(event.target.value)}
+                  placeholder="Example: 1/14"
                   className={inputClass}
                 />
               </Field>
-              <Field label="Next pay day" hint="The year is inferred.">
-                <input
-                  type="number"
-                  min="1"
-                  max="31"
-                  value={paydayDay}
-                  onChange={(event) => setPaydayDay(event.target.value)}
-                  placeholder="14"
-                  className={inputClass}
-                />
-              </Field>
+              <button
+                type="button"
+                onClick={() => persistWorkData()}
+                className="inline-flex h-11 items-center justify-center rounded-md border border-amber-700 bg-amber-700 px-4 text-sm font-black text-white transition hover:bg-amber-800"
+              >
+                Add Payday
+              </button>
             </div>
 
-            {paydayMonth || paydayDay ? (
+            {paydayInput.trim() && !paydayError ? (
               <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm font-semibold text-amber-950">
-                {nextPayday
-                  ? `Next payday will be treated as ${formatFullDate(nextPayday)}.`
-                  : "Enter a valid month and day to derive the next payday."}
+                Next payday: {nextPayday ? formatPaydayDisplay(nextPayday) : ""}
               </div>
             ) : null}
 
@@ -405,13 +535,22 @@ export function WorkCommandCenter() {
               </label>
             ) : null}
 
-            <button
-              type="button"
-              disabled
-              className="rounded-md border border-slate-300 bg-slate-100 px-4 py-3 text-sm font-black text-slate-500"
-            >
-              Save to private profile
-            </button>
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => persistWorkData()}
+                className="rounded-md border border-emerald-700 bg-emerald-700 px-4 py-3 text-sm font-black text-white transition hover:bg-emerald-800"
+              >
+                Save Career
+              </button>
+              <span className="text-sm font-bold text-emerald-700">
+                {saveStatus === "saving"
+                  ? "Saving..."
+                  : saveStatus === "saved"
+                    ? "Saved"
+                    : ""}
+              </span>
+            </div>
           </form>
         </GameCard>
 
@@ -425,22 +564,20 @@ export function WorkCommandCenter() {
           />
           <QuestCard
             icon={TrendingUp}
-            title="Career growth trail"
-            description="Raises, promotions, benefits, and clean exits become career moments later."
+            title="Career wins"
+            description="Raises, promotions, benefits, and clean exits become wins on your path."
             meta="Career"
             tone="amber"
           />
-          <EmptyState title="Local only for now">
-            This screen updates from your current inputs, but saving still waits
-            for private account storage.
+          <EmptyState title="Your career path is saved">
+            Your setup and shift board will still be here after refresh.
           </EmptyState>
         </div>
       </section>
 
       <section id="schedule" className="scroll-mt-24 space-y-5">
-        <SectionIntro eyebrow="Schedule" title="Weekly Shift Calendar">
-          Create reusable shifts, then assign them to specific days. Reminders
-          appear only after a shift is assigned.
+        <SectionIntro eyebrow="Shift board" title="Weekly Missions">
+          Build a week of shifts from cards you can reuse.
         </SectionIntro>
 
         <div className="grid gap-6 xl:grid-cols-[0.8fr_1.2fr]">
@@ -448,12 +585,12 @@ export function WorkCommandCenter() {
             <div className="flex items-start gap-3">
               <IconFrame icon={CalendarDays} tone="sky" />
               <div>
-                <Badge tone="sky">Custom shifts</Badge>
+                <Badge tone="sky">Shift cards</Badge>
                 <h2 className="mt-3 text-xl font-black tracking-normal text-slate-950">
-                  Reusable shift library
+                  Saved Shifts
                 </h2>
                 <p className="mt-2 text-sm leading-6 text-slate-700">
-                  Add the shifts you actually work, then reuse them across weeks.
+                  Create a few named shifts and drop them onto the weekly board.
                 </p>
               </div>
             </div>
@@ -491,7 +628,7 @@ export function WorkCommandCenter() {
                 className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-sky-700 bg-sky-700 px-4 text-sm font-black text-white transition hover:bg-sky-800"
               >
                 <Plus className="h-4 w-4" />
-                Save shift
+                Add Shift
               </button>
             </div>
 
@@ -500,18 +637,19 @@ export function WorkCommandCenter() {
                 shiftTemplates.map((shift) => (
                   <div
                     key={shift.id}
-                    className="rounded-md border border-sky-200 bg-white/80 p-3"
+                    className="rounded-md border border-sky-200 bg-white/90 p-4 shadow-sm"
                   >
-                    <p className="font-black text-slate-950">{shift.name}</p>
-                    <p className="mt-1 text-sm text-slate-600">
+                    <p className="text-lg font-black text-slate-950">
+                      {shift.name}
+                    </p>
+                    <p className="mt-1 text-sm font-semibold text-slate-600">
                       {shift.startTime} - {shift.endTime}
                     </p>
                   </div>
                 ))
               ) : (
                 <EmptyState title="No saved shifts yet">
-                  Create a shift like Morning Shift or Day Shift before assigning
-                  work days.
+                  Add a shift like Day Shift, Evening Shift, or Night Shift.
                 </EmptyState>
               )}
             </div>
@@ -520,7 +658,7 @@ export function WorkCommandCenter() {
           <GameCard>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <Badge tone="emerald">Week view</Badge>
+                <Badge tone="emerald">Mission week</Badge>
                 <h2 className="mt-3 text-xl font-black tracking-normal text-slate-950">
                   {formatMonthDay(weekDays[0])} - {formatMonthDay(weekDays[6])}
                 </h2>
@@ -563,10 +701,12 @@ export function WorkCommandCenter() {
                     key={dateKey}
                     type="button"
                     onClick={() => setSelectedDateKey(dateKey)}
-                    className={`min-h-32 rounded-md border p-3 text-left transition ${
+                    className={`min-h-28 rounded-md border p-3 text-left transition ${
                       isSelected
                         ? "border-emerald-500 bg-emerald-50 shadow-sm"
-                        : "border-slate-200 bg-slate-50 hover:border-emerald-300"
+                        : assignment
+                          ? "border-emerald-200 bg-white hover:border-emerald-400"
+                          : "border-slate-200 bg-slate-50/80 hover:border-emerald-300"
                     }`}
                   >
                     <p className="text-xs font-black uppercase tracking-normal text-slate-500">
@@ -576,16 +716,13 @@ export function WorkCommandCenter() {
                       {formatMonthDay(date)}
                     </p>
                     {assignment ? (
-                      <div className="mt-3 rounded-md border border-emerald-200 bg-white p-2">
-                        <p className="text-sm font-black text-slate-950">
+                      <div className="mt-4 rounded-md border border-emerald-200 bg-emerald-100 px-2 py-2">
+                        <p className="text-sm font-black text-emerald-950">
                           {assignment.name}
-                        </p>
-                        <p className="mt-1 text-xs font-semibold text-slate-600">
-                          {assignment.startTime} - {assignment.endTime}
                         </p>
                       </div>
                     ) : (
-                      <p className="mt-3 text-sm font-semibold text-slate-500">
+                      <p className="mt-4 text-sm font-semibold text-slate-400">
                         Off
                       </p>
                     )}
@@ -605,7 +742,7 @@ export function WorkCommandCenter() {
                   </p>
                   {selectedShift ? (
                     <p className="mt-1 text-sm text-slate-600">
-                      Current assignment: {selectedShift.name},{" "}
+                      {selectedShift.name}:{" "}
                       {selectedShift.startTime} - {selectedShift.endTime}
                     </p>
                   ) : (
@@ -636,7 +773,7 @@ export function WorkCommandCenter() {
                     disabled={!selectedShiftId}
                     className="inline-flex h-11 items-center justify-center rounded-md border border-emerald-700 bg-emerald-700 px-4 text-sm font-black text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:border-slate-300 disabled:bg-slate-200 disabled:text-slate-500"
                   >
-                    Assign
+                    Assign Shift
                   </button>
                   <button
                     type="button"
@@ -644,7 +781,7 @@ export function WorkCommandCenter() {
                     className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-slate-300 bg-white px-4 text-sm font-black text-slate-700 transition hover:border-rose-300 hover:text-rose-700"
                   >
                     <Trash2 className="h-4 w-4" />
-                    Off
+                    Clear Day
                   </button>
                 </div>
               </div>
@@ -658,11 +795,10 @@ export function WorkCommandCenter() {
           <div id="paychecks" className="scroll-mt-24">
             <IconFrame icon={CircleDollarSign} tone="amber" />
             <h2 className="mt-4 text-2xl font-black tracking-normal text-slate-950">
-              Paychecks
+              Payday Log
             </h2>
             <p className="mt-2 text-sm leading-6 text-slate-700">
-              Paycheck logging is still intentionally simple. Payday reminders
-              appear only after a valid next payday is entered.
+              Keep future paycheck entries here.
             </p>
             <div className="mt-5">
               <EmptyState title="No paychecks logged">
@@ -676,7 +812,7 @@ export function WorkCommandCenter() {
           <div id="career" className="scroll-mt-24">
             <IconFrame icon={TrendingUp} tone="rose" />
             <h2 className="mt-4 text-2xl font-black tracking-normal text-slate-950">
-              Career
+              Career Wins
             </h2>
             <p className="mt-2 text-sm leading-6 text-slate-700">
               Keep career changes visible as personal milestones.
@@ -693,8 +829,9 @@ export function WorkCommandCenter() {
       </section>
 
       <section>
-        <SectionIntro eyebrow="Reminders" title="Derived From Your Inputs">
-          Reminders are shown only when schedule or payday data exists.
+        <SectionIntro eyebrow="Reminders" title="Ready When Plans Exist">
+          Reminders stay quiet until your shift board or payday gives them a
+          real reason to appear.
         </SectionIntro>
         <div className="grid gap-4 lg:grid-cols-2">
           <GameCard tone="sky">
@@ -714,7 +851,7 @@ export function WorkCommandCenter() {
                 ))
               ) : (
                 <EmptyState title="No work reminders yet">
-                  Set up your schedule to unlock work reminders.
+                  Plan your first shift to unlock work reminders.
                 </EmptyState>
               )}
             </div>
@@ -781,11 +918,10 @@ export function WorkCommandCenter() {
           <IconFrame icon={BellRing} tone="amber" />
           <div>
             <h2 className="font-black tracking-normal text-slate-950">
-              Reminder-ready, not notification-heavy
+              Reminders stay honest
             </h2>
             <p className="mt-2 text-sm leading-6 text-slate-600">
-              Direct push notifications should wait until install behavior,
-              permissions, and scheduling are designed carefully.
+              Work reminders only appear after you plan a shift or add payday.
             </p>
           </div>
         </div>

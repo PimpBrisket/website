@@ -71,22 +71,22 @@ export const workProfileFields = [
 export const workSections = [
   {
     id: "overview",
-    label: "Overview",
+    label: "Career",
     summary: "Role, status, pay rhythm, and key account notes.",
   },
   {
     id: "schedule",
-    label: "Schedule",
+    label: "Shift Board",
     summary: "Upcoming shifts and workday reminders.",
   },
   {
     id: "paychecks",
-    label: "Paychecks",
+    label: "Payday Log",
     summary: "Payday rhythm, paycheck log, and pay-cycle notes.",
   },
   {
     id: "career",
-    label: "Career",
+    label: "Career Wins",
     summary: "Raises, promotions, benefits, and clean exits.",
   },
   {

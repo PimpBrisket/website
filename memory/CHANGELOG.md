@@ -36,3 +36,14 @@
 - Added a 7-day weekly schedule builder with previous/next week navigation.
 - Added reusable custom shifts and day assignment/clear controls.
 - Made two-weeks notice conditional on entering a resignation date.
+
+## 2026-05-08 Work Save And Calendar Polish
+
+- Added MVP local saving for Work data using `localStorage`.
+- Added saved feedback and a visible `Save Career` action.
+- Replaced split payday month/day boxes with one `Next payday` field using `MM/DD` input.
+- Cleaned user-facing payday copy and removed visible year-inference wording.
+- Reworked weekly calendar cards so assigned days show only the shift name.
+- Made assigned days visually distinct and off days quieter.
+- Renamed Work sections toward career/progression language: Career Setup, Weekly Missions, Shift Board, Payday Log, and Career Wins.
+- Kept reminders honest: no work reminders appear until a shift is planned.
