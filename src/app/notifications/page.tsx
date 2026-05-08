@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import { BellRing, CalendarClock, CheckCircle2, Smartphone, WalletCards } from "lucide-react";
 import {
   Badge,
+  EmptyState,
   GameCard,
   IconFrame,
   SectionIntro,
   StatCard,
 } from "@/components/Panel";
 import { notificationTypes, type NotificationType } from "@/lib/notifications";
+import { deriveReminders } from "@/lib/schedule";
 
 export const metadata: Metadata = {
   title: "Reminders",
@@ -22,6 +24,11 @@ const categoryIcons: Record<NotificationType["category"], typeof CalendarClock> 
 const categories: NotificationType["category"][] = ["Work", "Payday", "Journey"];
 
 export default function NotificationsPage() {
+  const activeReminders = deriveReminders({
+    assignments: {},
+    nextPayday: null,
+  });
+
   return (
     <div className="space-y-8">
       <section className="rounded-md border border-sky-900 bg-sky-950 p-6 text-white shadow-[0_24px_70px_rgba(15,23,42,0.24)]">
@@ -43,9 +50,9 @@ export default function NotificationsPage() {
       <section className="grid gap-4 md:grid-cols-3">
         <StatCard
           icon={BellRing}
-          label="Reminder types"
-          value={`${notificationTypes.length}`}
-          detail="Starter reminders for Work, Payday, and Journey."
+          label="Active reminders"
+          value={`${activeReminders.length}`}
+          detail="Reminders appear only after schedule or payday data exists."
           tone="sky"
         />
         <StatCard
@@ -57,17 +64,17 @@ export default function NotificationsPage() {
         />
         <StatCard
           icon={CheckCircle2}
-          label="Real push"
-          value="Later"
-          detail="Permissions and scheduling need a careful production plan."
+          label="Ready to send"
+          value="No"
+          detail="No reminder is active without matching user input."
           tone="emerald"
         />
       </section>
 
       <section>
-        <SectionIntro eyebrow="Preference map" title="Choose helpful nudges">
-          These controls show the planned reminder surface. Saving preferences
-          comes later with private account storage.
+        <SectionIntro eyebrow="Reminder map" title="Data-backed reminders">
+          Life RPG should only show reminders that can be derived from saved
+          schedule, payday, or journey data.
         </SectionIntro>
         <div className="grid gap-5 lg:grid-cols-3">
           {categories.map((category) => {
@@ -90,26 +97,39 @@ export default function NotificationsPage() {
                   </div>
                 </div>
                 <div className="mt-5 space-y-3">
-                  {reminders.map((notification) => (
-                    <label
-                      key={notification.id}
-                      className="flex items-start gap-3 rounded-md border border-slate-200 bg-slate-50 p-3"
-                    >
-                      <input
-                        type="checkbox"
-                        defaultChecked={notification.channel === "future-push"}
-                        className="mt-1 h-4 w-4 accent-emerald-700"
-                      />
-                      <span>
-                        <span className="block font-black text-slate-950">
-                          {notification.label}
-                        </span>
-                        <span className="mt-1 block text-sm leading-6 text-slate-600">
+                  <EmptyState
+                    title={
+                      category === "Work"
+                        ? "No work reminders yet"
+                        : category === "Payday"
+                          ? "No payday reminders yet"
+                          : "No journey reminders yet"
+                    }
+                  >
+                    {category === "Work"
+                      ? "Set up your schedule to unlock work reminders."
+                      : category === "Payday"
+                        ? "Add your next payday first."
+                        : "Earn a private milestone before journey reminders appear."}
+                  </EmptyState>
+                  <div className="space-y-2">
+                    {reminders.map((notification) => (
+                      <div
+                        key={notification.id}
+                        className="rounded-md border border-slate-200 bg-white/80 p-3"
+                      >
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <p className="font-black text-slate-950">
+                            {notification.label}
+                          </p>
+                          <Badge tone="slate">Requires setup</Badge>
+                        </div>
+                        <p className="mt-1 text-sm leading-6 text-slate-600">
                           {notification.description}
-                        </span>
-                      </span>
-                    </label>
-                  ))}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </GameCard>
             );

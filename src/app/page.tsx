@@ -5,7 +5,6 @@ import {
   BriefcaseBusiness,
   CalendarDays,
   Coins,
-  Flame,
   HeartPulse,
   Landmark,
   ListChecks,
@@ -17,6 +16,7 @@ import {
 import {
   ActionLink,
   Badge,
+  EmptyState,
   GameCard,
   IconFrame,
   ProgressBar,
@@ -26,7 +26,6 @@ import {
 } from "@/components/Panel";
 import { dashboardModules, type ModuleId } from "@/lib/modules";
 import { starterAchievements } from "@/lib/achievements";
-import { notificationTypes } from "@/lib/notifications";
 
 const moduleIcons: Record<ModuleId, LucideIcon> = {
   events: CalendarDays,
@@ -64,8 +63,9 @@ const todaysQuests = [
 ];
 
 export default function Home() {
-  const nextMilestones = starterAchievements.slice(0, 3);
-  const upcomingReminders = notificationTypes.slice(0, 3);
+  const earnedMilestones = starterAchievements.filter(
+    (achievement) => achievement.state === "earned",
+  );
 
   return (
     <div className="space-y-8">
@@ -108,8 +108,8 @@ export default function Home() {
             <div className="mt-5">
               <ProgressBar
                 label="XP to Level 2"
-                value={42}
-                detail="Progress fills as your tracked actions grow."
+                value={0}
+                detail="XP starts filling after tracked actions are saved."
               />
             </div>
           </div>
@@ -118,10 +118,10 @@ export default function Home() {
 
       <section className="grid gap-4 md:grid-cols-3">
         <StatCard
-          icon={Flame}
-          label="Momentum"
-          value="3-day streak"
-          detail="A friendly visual nudge for daily check-ins."
+          icon={ListChecks}
+          label="Today's focus"
+          value="Set up first"
+          detail="No daily progress exists until modules have saved data."
           tone="rose"
         />
         <StatCard
@@ -134,8 +134,8 @@ export default function Home() {
         <StatCard
           icon={BellRing}
           label="Next reminder"
-          value="Payday soon"
-          detail="Direct push can come later after PWA install support."
+          value="None yet"
+          detail="Add schedule or payday data before reminders appear."
           tone="amber"
         />
       </section>
@@ -197,20 +197,28 @@ export default function Home() {
               <div>
                 <Badge tone="amber">Journey</Badge>
                 <h2 className="mt-3 text-xl font-black tracking-normal text-slate-950">
-                  Next Milestones
+                  Recent Milestones
                 </h2>
               </div>
             </div>
             <div className="mt-5 space-y-3">
-              {nextMilestones.map((achievement) => (
-                <div
-                  key={achievement.id}
-                  className="rounded-md border border-amber-200 bg-white/80 p-3"
-                >
-                  <p className="font-black text-slate-950">{achievement.name}</p>
-                  <p className="mt-1 text-sm text-slate-600">{achievement.trigger}</p>
-                </div>
-              ))}
+              {earnedMilestones.length ? (
+                earnedMilestones.map((achievement) => (
+                  <div
+                    key={achievement.id}
+                    className="rounded-md border border-amber-200 bg-white/80 p-3"
+                  >
+                    <p className="font-black text-slate-950">{achievement.name}</p>
+                    <p className="mt-1 text-sm text-slate-600">
+                      {achievement.trigger}
+                    </p>
+                  </div>
+                ))
+              ) : (
+                <EmptyState title="No milestones earned yet">
+                  Log real progress in a module before milestone cards appear here.
+                </EmptyState>
+              )}
             </div>
           </GameCard>
 
@@ -225,17 +233,9 @@ export default function Home() {
               </div>
             </div>
             <div className="mt-5 space-y-3">
-              {upcomingReminders.map((notification) => (
-                <div
-                  key={notification.id}
-                  className="rounded-md border border-sky-200 bg-white/80 p-3"
-                >
-                  <p className="font-black text-slate-950">{notification.label}</p>
-                  <p className="mt-1 text-sm text-slate-600">
-                    {notification.description}
-                  </p>
-                </div>
-              ))}
+              <EmptyState title="No reminders yet">
+                Set up a work schedule or next payday before reminders appear.
+              </EmptyState>
             </div>
           </GameCard>
 

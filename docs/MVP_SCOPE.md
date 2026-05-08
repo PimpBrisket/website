@@ -16,6 +16,7 @@ The MVP foundation should stay small and clear. Build only enough structure for 
 - Privacy page and privacy rules.
 - Documentation and memory files for future AI agents.
 - Game-style visual foundation with clear home-base navigation.
+- MVP-quality local Work schedule builder and data-derived reminder display.
 
 ## Out of Scope For Now
 
@@ -39,3 +40,7 @@ The scaffold is useful when a developer can run the app, see each MVP surface, u
 - Journey: private milestones/rewards surface.
 - Profile: future account setup surface.
 - Reminders and Privacy remain available as supporting routes.
+
+## Reminder Honesty Rule
+
+The app should show clean empty states instead of active reminder cards when no schedule, payday, or milestone data exists.

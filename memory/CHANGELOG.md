@@ -25,3 +25,14 @@
 - Reworked Notifications into Reminders with grouped preference cards and polished PWA install copy.
 - Reworked Profile and Privacy pages to reduce technical placeholder language.
 - Added `lucide-react` for lightweight icon support.
+
+## 2026-05-08 Data-Backed UI Pass
+
+- Removed fake active reminder displays from the dashboard and Reminders page.
+- Added empty states for missing schedule, payday, milestone, and reminder data.
+- Added `src/lib/schedule.ts` helpers for week handling, month/day payday inference, shift assignments, and reminder derivation.
+- Reworked Work into a local client-side experience with controlled role fields.
+- Added month/day next payday input that derives the upcoming year.
+- Added a 7-day weekly schedule builder with previous/next week navigation.
+- Added reusable custom shifts and day assignment/clear controls.
+- Made two-weeks notice conditional on entering a resignation date.

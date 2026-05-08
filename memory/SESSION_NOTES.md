@@ -51,3 +51,30 @@
 ### Next
 
 - Run a browser pass on desktop and mobile sizes, then design the Supabase schema and row-level security plan.
+
+## 2026-05-08 Data-Backed UI Pass
+
+### Attempted
+
+- Improve clarity and trustworthiness around reminders, payday input, and the Work schedule experience.
+
+### Completed
+
+- Added date/schedule/reminder helper utilities in `src/lib/schedule.ts`.
+- Reworked the dashboard so fake streaks, active reminders, and earned milestones no longer appear without backing data.
+- Reworked the Reminders page to show setup-based empty states instead of active reminder checkboxes.
+- Reworked the Work module into a local client-side experience with controlled inputs.
+- Added month/day next payday input with automatic upcoming-year inference.
+- Added a 7-day weekly schedule builder with week navigation, day selection, shift assignment, and Off/clear support.
+- Added reusable custom shifts with name, start time, and end time.
+- Made the two-weeks notice control conditional on entering a resignation date.
+- Updated docs and memory for the data-backed reminder rule.
+
+### Failed Or Skipped
+
+- Persistence, real auth, real push notifications, paycheck calculations, and a production schedule engine remain intentionally unbuilt.
+- Work schedule and shifts reset on refresh because they are local UI state only.
+
+### Next
+
+- Map local Work schedule, shifts, and derived payday data to a Supabase schema with row-level security.

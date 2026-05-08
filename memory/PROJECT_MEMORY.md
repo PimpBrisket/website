@@ -46,6 +46,9 @@ The app should feel like self-improvement RPG software, not a social competition
 - Profile setup route at `/auth`.
 - "Choose Your Paths" module picker at `/onboarding`.
 - Work command center route at `/modules/work`.
+- Local Work schedule builder with reusable shifts, week navigation, date assignment, and derived reminders.
+- Month/day next payday input that infers the correct upcoming year.
+- Reminder UI now uses empty states unless reminders can be derived from actual input.
 - Money/Treasury route at `/modules/money`.
 - Private Journey/Milestones route at `/achievements`.
 - Reminder preferences route at `/notifications`.
@@ -55,4 +58,4 @@ The app should feel like self-improvement RPG software, not a social competition
 
 ## Current Status
 
-Initial MVP foundation scaffolded on 2026-05-08. A major UI/UX rework simplified navigation and made the app feel more like a private life-progression command center. Most product logic is intentionally placeholder-only until Supabase auth, database schema, and persistence are designed.
+Initial MVP foundation scaffolded on 2026-05-08. A major UI/UX rework simplified navigation and made the app feel more like a private life-progression command center. A follow-up clarity pass made reminders data-backed, added local Work schedule tools, and removed fake active reminder/status items. Most product logic is intentionally local-only or placeholder-only until Supabase auth, database schema, and persistence are designed.
