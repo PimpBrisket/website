@@ -25,3 +25,29 @@
 ### Next
 
 - Design the Supabase schema and row-level security plan before implementing real persistence.
+
+## 2026-05-08 UI/UX Rework
+
+### Attempted
+
+- Major visual and information-architecture rework of the existing Life RPG scaffold.
+
+### Completed
+
+- Simplified the app shell navigation to Home, Modules, Journey, and Profile.
+- Added reusable game-style UI primitives and icon support.
+- Reworked the dashboard into a cleaner home-base command center.
+- Reworked module onboarding into a more immersive "Choose Your Paths" flow.
+- Reworked Work into a structured command center with sections for Overview, Schedule, Paychecks, Career, and Rewards.
+- Reworked Achievements into Journey/Milestones and Notifications into Reminders.
+- Reduced visible technical/scaffold language across user-facing screens.
+- Updated docs and memory to reflect the UI direction.
+
+### Failed Or Skipped
+
+- Real auth, persistence, push notifications, schedule logic, paycheck logic, and real achievement unlocks remain intentionally unbuilt.
+- Browser screenshot QA was not completed in this session.
+
+### Next
+
+- Run a browser pass on desktop and mobile sizes, then design the Supabase schema and row-level security plan.

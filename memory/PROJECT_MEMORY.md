@@ -41,16 +41,18 @@ The app should feel like self-improvement RPG software, not a social competition
 
 - Next.js/Tailwind project scaffold.
 - PWA manifest and app metadata.
-- Dashboard route at `/`.
-- Auth setup placeholder at `/auth`.
-- Module picker placeholder at `/onboarding`.
-- Work module route at `/modules/work`.
-- Money module route at `/modules/money`.
-- Achievements route at `/achievements`.
-- Notification preferences route at `/notifications`.
+- Simplified app shell navigation: Home, Modules, Journey, Profile.
+- Game-style home base route at `/`.
+- Profile setup route at `/auth`.
+- "Choose Your Paths" module picker at `/onboarding`.
+- Work command center route at `/modules/work`.
+- Money/Treasury route at `/modules/money`.
+- Private Journey/Milestones route at `/achievements`.
+- Reminder preferences route at `/notifications`.
 - Privacy route at `/privacy`.
 - Typed placeholder data in `src/lib/`.
+- Shared UI primitives in `src/components/Panel.tsx`.
 
 ## Current Status
 
-Initial MVP foundation scaffolded on 2026-05-08. Lint, typecheck, and production build passed. Most product logic is intentionally placeholder-only until Supabase auth, database schema, and persistence are designed.
+Initial MVP foundation scaffolded on 2026-05-08. A major UI/UX rework simplified navigation and made the app feel more like a private life-progression command center. Most product logic is intentionally placeholder-only until Supabase auth, database schema, and persistence are designed.

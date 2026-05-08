@@ -1,90 +1,115 @@
 import type { Metadata } from "next";
-import { Panel, StatusPill } from "@/components/Panel";
-import { isSupabaseConfigured, supabaseEnvKeys } from "@/lib/supabase";
+import { KeyRound, Mail, ShieldCheck, UserCircle } from "lucide-react";
+import {
+  Badge,
+  GameCard,
+  IconFrame,
+  QuestCard,
+  SectionIntro,
+  StatCard,
+} from "@/components/Panel";
+import { isSupabaseConfigured } from "@/lib/supabase";
 
 export const metadata: Metadata = {
-  title: "Account Setup",
+  title: "Profile",
 };
 
-const authSteps = [
-  "Google login should ask new users to set a username and recovery/security key after first login.",
-  "Email signup should collect email, username, password, and recovery/security key.",
-  "Recovery/security keys must never be stored in plain text.",
-  "User data should be private to the authenticated account.",
+const accountPaths = [
+  {
+    title: "Continue with Google",
+    description: "Future Google users should choose a username and recovery key after first login.",
+    icon: UserCircle,
+    tone: "sky" as const,
+  },
+  {
+    title: "Create account with email",
+    description: "Manual signup should collect email, username, password, and recovery key.",
+    icon: Mail,
+    tone: "emerald" as const,
+  },
+  {
+    title: "Protect recovery key",
+    description: "Recovery keys must never be stored in plain text.",
+    icon: KeyRound,
+    tone: "amber" as const,
+  },
 ];
 
 export default function AuthPage() {
   const configured = isSupabaseConfigured();
 
   return (
-    <div className="space-y-6">
-      <section className="rounded-md border border-slate-200 bg-white p-6 shadow-sm">
-        <StatusPill tone={configured ? "emerald" : "amber"}>
-          {configured ? "Supabase env detected" : "Supabase env missing"}
-        </StatusPill>
-        <h1 className="mt-4 text-3xl font-black tracking-normal text-slate-950">
-          Account Setup Placeholder
+    <div className="space-y-8">
+      <section className="rounded-md border border-slate-900 bg-slate-950 p-6 text-white shadow-[0_24px_70px_rgba(15,23,42,0.24)]">
+        <Badge tone={configured ? "emerald" : "amber"}>
+          {configured ? "Private sync ready" : "Private sync coming"}
+        </Badge>
+        <h1 className="mt-4 text-4xl font-black tracking-normal">
+          Profile Setup
         </h1>
-        <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-700">
-          This page documents the intended auth flow without implementing
-          production sign-in logic before Supabase is configured.
+        <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-200">
+          Profiles will unlock private sync, module preferences, and account
+          recovery. The sign-in buttons stay inactive until secure auth is wired
+          up.
         </p>
       </section>
 
-      <section className="grid gap-6 lg:grid-cols-2">
-        <Panel title="Planned Login Paths" eyebrow="Auth">
-          <div className="space-y-3">
-            <button
-              type="button"
-              disabled
-              className="flex h-11 w-full items-center justify-center rounded-md border border-slate-300 bg-slate-100 text-sm font-bold text-slate-500"
-            >
-              Continue with Google
-            </button>
-            <button
-              type="button"
-              disabled
-              className="flex h-11 w-full items-center justify-center rounded-md border border-slate-300 bg-slate-100 text-sm font-bold text-slate-500"
-            >
-              Create account with email
-            </button>
-            <button
-              type="button"
-              disabled
-              className="flex h-11 w-full items-center justify-center rounded-md border border-slate-300 bg-slate-100 text-sm font-bold text-slate-500"
-            >
-              Log in to existing account
-            </button>
-          </div>
-        </Panel>
-
-        <Panel title="Implementation Guardrails" eyebrow="Security">
-          <ul className="space-y-3">
-            {authSteps.map((step) => (
-              <li key={step} className="rounded-md border border-slate-200 p-3">
-                {step}
-              </li>
-            ))}
-          </ul>
-        </Panel>
+      <section className="grid gap-4 md:grid-cols-3">
+        <StatCard
+          icon={ShieldCheck}
+          label="Data visibility"
+          value="Private"
+          detail="Life progress belongs to the signed-in user."
+          tone="emerald"
+        />
+        <StatCard
+          icon={UserCircle}
+          label="Profile name"
+          value="Choose later"
+          detail="Username setup comes after auth."
+          tone="sky"
+        />
+        <StatCard
+          icon={KeyRound}
+          label="Recovery"
+          value="Protected"
+          detail="No plain-text recovery keys."
+          tone="amber"
+        />
       </section>
 
-      <Panel title="Environment Variables" eyebrow="Supabase">
-        <p>
-          Real credentials are not required for this scaffold. Add local values
-          only when Supabase is ready.
-        </p>
-        <ul className="mt-4 space-y-2">
-          {supabaseEnvKeys.map((key) => (
-            <li
-              key={key}
-              className="rounded-md border border-slate-200 bg-slate-50 p-3 font-mono text-xs text-slate-800"
-            >
-              {key}
-            </li>
+      <section>
+        <SectionIntro eyebrow="Account paths" title="Future Sign-In Flow">
+          These options show the intended account journey without pretending auth
+          is production-ready.
+        </SectionIntro>
+        <div className="grid gap-4 md:grid-cols-3">
+          {accountPaths.map((path) => (
+            <QuestCard
+              key={path.title}
+              icon={path.icon}
+              title={path.title}
+              description={path.description}
+              tone={path.tone}
+            />
           ))}
-        </ul>
-      </Panel>
+        </div>
+      </section>
+
+      <GameCard tone="emerald">
+        <div className="flex gap-3">
+          <IconFrame icon={ShieldCheck} tone="emerald" />
+          <div>
+            <h2 className="text-xl font-black tracking-normal text-slate-950">
+              Security before convenience
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-slate-700">
+              Account work should wait for secure sign-in, protected private
+              storage, and a properly designed recovery-key flow.
+            </p>
+          </div>
+        </div>
+      </GameCard>
     </div>
   );
 }

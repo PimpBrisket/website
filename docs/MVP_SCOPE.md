@@ -15,6 +15,7 @@ The MVP foundation should stay small and clear. Build only enough structure for 
 - Notification preferences placeholder.
 - Privacy page and privacy rules.
 - Documentation and memory files for future AI agents.
+- Game-style visual foundation with clear home-base navigation.
 
 ## Out of Scope For Now
 
@@ -30,3 +31,11 @@ The MVP foundation should stay small and clear. Build only enough structure for 
 ## MVP Completion Standard
 
 The scaffold is useful when a developer can run the app, see each MVP surface, understand what is placeholder-only, and continue from docs and memory even if chat context is gone.
+
+## Current IA
+
+- Home: command-center dashboard.
+- Modules: "Choose Your Paths" module selection surface.
+- Journey: private milestones/rewards surface.
+- Profile: future account setup surface.
+- Reminders and Privacy remain available as supporting routes.

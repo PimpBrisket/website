@@ -1,162 +1,260 @@
+import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
-import { Panel, StatusPill } from "@/components/Panel";
-import { dashboardModules, starterModules } from "@/lib/modules";
+import {
+  BellRing,
+  BriefcaseBusiness,
+  CalendarDays,
+  Coins,
+  Flame,
+  HeartPulse,
+  Landmark,
+  ListChecks,
+  ShieldCheck,
+  Sparkles,
+  Star,
+  Trophy,
+} from "lucide-react";
+import {
+  ActionLink,
+  Badge,
+  GameCard,
+  IconFrame,
+  ProgressBar,
+  QuestCard,
+  SectionIntro,
+  StatCard,
+} from "@/components/Panel";
+import { dashboardModules, type ModuleId } from "@/lib/modules";
 import { starterAchievements } from "@/lib/achievements";
 import { notificationTypes } from "@/lib/notifications";
 
+const moduleIcons: Record<ModuleId, LucideIcon> = {
+  events: CalendarDays,
+  fitness: HeartPulse,
+  hobbies: Sparkles,
+  money: Coins,
+  "personal-hygiene": ShieldCheck,
+  pets: HeartPulse,
+  school: Landmark,
+  work: BriefcaseBusiness,
+};
+
+const todaysQuests = [
+  {
+    title: "Review your active paths",
+    description: "Check Work and Money first so the day has a clear shape.",
+    meta: "Focus",
+    icon: ListChecks,
+    tone: "emerald" as const,
+  },
+  {
+    title: "Set one reminder",
+    description: "Pick the next notification that would actually help future you.",
+    meta: "Prep",
+    icon: BellRing,
+    tone: "amber" as const,
+  },
+  {
+    title: "Choose your next milestone",
+    description: "Keep progress personal. No public boards, no comparison pressure.",
+    meta: "Journey",
+    icon: Trophy,
+    tone: "sky" as const,
+  },
+];
+
 export default function Home() {
+  const nextMilestones = starterAchievements.slice(0, 3);
+  const upcomingReminders = notificationTypes.slice(0, 3);
+
   return (
     <div className="space-y-8">
-      <section className="grid gap-6 lg:grid-cols-[1.4fr_0.6fr] lg:items-stretch">
-        <div className="rounded-md border border-emerald-900 bg-emerald-950 p-6 text-white shadow-sm">
-          <div className="mb-6 flex flex-wrap gap-2">
-            <StatusPill tone="emerald">MVP foundation</StatusPill>
-            <StatusPill tone="amber">PWA-ready shell</StatusPill>
-            <StatusPill tone="sky">Private by design</StatusPill>
+      <section className="command-grid overflow-hidden rounded-md border border-white/10 bg-slate-950 p-6 text-white shadow-[0_24px_70px_rgba(15,23,42,0.28)]">
+        <div className="grid gap-8 lg:grid-cols-[1.35fr_0.65fr] lg:items-end">
+          <div>
+            <div className="mb-5 flex flex-wrap gap-2">
+              <Badge tone="emerald">Private home base</Badge>
+              <Badge tone="amber">PWA ready</Badge>
+            </div>
+            <h1 className="max-w-3xl text-4xl font-black tracking-normal sm:text-5xl">
+              Level up the parts of life you choose to track.
+            </h1>
+            <p className="mt-4 max-w-2xl text-base leading-7 text-slate-200">
+              Build a personal command center for work, money, habits, reminders,
+              and milestones. Your progress is for you, not a scoreboard.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <ActionLink href="/onboarding" variant="ghost">
+                Choose Paths
+              </ActionLink>
+              <ActionLink href="/modules/work" variant="ghost">
+                Open Work
+              </ActionLink>
+            </div>
           </div>
-          <h1 className="max-w-3xl text-4xl font-black tracking-normal sm:text-5xl">
-            Turn real-life progress into personal quests.
-          </h1>
-          <p className="mt-4 max-w-2xl text-base leading-7 text-emerald-50">
-            Life RPG is a privacy-first life management PWA. It starts with a
-            small dashboard, selectable modules, private achievements, and
-            reminder preferences without public rankings or social comparison.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link
-              href="/onboarding"
-              className="rounded-md bg-white px-4 py-3 text-sm font-bold text-emerald-950 transition hover:bg-emerald-100"
-            >
-              Choose Modules
-            </Link>
-            <Link
-              href="/modules/work"
-              className="rounded-md border border-emerald-200 px-4 py-3 text-sm font-bold text-white transition hover:bg-emerald-900"
-            >
-              Open Work Module
-            </Link>
+
+          <div className="rounded-md border border-emerald-300/20 bg-white/10 p-5">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <p className="text-sm font-bold uppercase tracking-normal text-emerald-100">
+                  Current Level
+                </p>
+                <p className="mt-1 text-4xl font-black tracking-normal text-white">
+                  Level 1
+                </p>
+              </div>
+              <IconFrame icon={Star} tone="amber" />
+            </div>
+            <div className="mt-5">
+              <ProgressBar
+                label="XP to Level 2"
+                value={42}
+                detail="Progress fills as your tracked actions grow."
+              />
+            </div>
           </div>
         </div>
-        <Panel title="Installable PWA" eyebrow="Home screen">
-          <p className="text-sm leading-6 text-slate-700">
-            Life RPG is built as a web app. Users should be told they can add
-            the site to their home screen or app launcher for easier access and
-            better direct notification support later.
-          </p>
-          <div className="mt-5 rounded-md border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-950">
-            Push notifications are intentionally placeholder-only in this
-            scaffold.
-          </div>
-        </Panel>
       </section>
 
       <section className="grid gap-4 md:grid-cols-3">
-        <Panel title="Private Data" eyebrow="Rule">
-          User-entered life data should stay private to the account and power
-          only the selected dashboard, reminders, achievements, and rewards.
-        </Panel>
-        <Panel title="No Competition" eyebrow="Rule">
-          No leaderboards, public rankings, competitive scoring, or public
-          comparison systems should be added.
-        </Panel>
-        <Panel title="Minimal Tracking" eyebrow="Rule">
-          Do not add analytics, ads, tracking pixels, or unnecessary data
-          collection.
-        </Panel>
+        <StatCard
+          icon={Flame}
+          label="Momentum"
+          value="3-day streak"
+          detail="A friendly visual nudge for daily check-ins."
+          tone="rose"
+        />
+        <StatCard
+          icon={BriefcaseBusiness}
+          label="Active paths"
+          value={`${dashboardModules.length} selected`}
+          detail="Only selected modules should appear on the dashboard."
+          tone="emerald"
+        />
+        <StatCard
+          icon={BellRing}
+          label="Next reminder"
+          value="Payday soon"
+          detail="Direct push can come later after PWA install support."
+          tone="amber"
+        />
       </section>
 
-      <section className="grid gap-6 lg:grid-cols-[1fr_0.9fr]">
-        <Panel title="Selected Modules" eyebrow="Dashboard">
-          <div className="space-y-3">
-            {dashboardModules.map((module) => (
-              <Link
-                key={module.id}
-                href={module.href}
-                className="block rounded-md border border-slate-200 bg-slate-50 p-4 transition hover:border-emerald-400 hover:bg-emerald-50"
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <h2 className="font-bold text-slate-950">{module.name}</h2>
-                  <span className="text-xs font-bold uppercase text-emerald-700">
-                    Selected
-                  </span>
+      <section>
+        <SectionIntro eyebrow="Today" title="Today's Focus">
+          A short quest list keeps the home screen useful without turning it
+          into a wall of setup notes.
+        </SectionIntro>
+        <div className="grid gap-4 lg:grid-cols-3">
+          {todaysQuests.map((quest) => (
+            <QuestCard key={quest.title} {...quest} />
+          ))}
+        </div>
+      </section>
+
+      <section className="grid gap-8 lg:grid-cols-[1fr_0.82fr]">
+        <div>
+          <SectionIntro
+            eyebrow="Paths"
+            title="Active Modules"
+            action={<ActionLink href="/onboarding" variant="secondary">Edit Paths</ActionLink>}
+          >
+            Your home base shows the life areas you have chosen to track.
+          </SectionIntro>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {dashboardModules.map((module) => {
+              const Icon = moduleIcons[module.id];
+
+              return (
+                <Link
+                  key={module.id}
+                  href={module.href}
+                  className="group rounded-md border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-[0_18px_45px_rgba(15,23,42,0.12)]"
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <IconFrame icon={Icon} tone={module.accent} />
+                    <Badge tone={module.accent}>{module.status}</Badge>
+                  </div>
+                  <p className="mt-5 text-xs font-black uppercase tracking-normal text-slate-500">
+                    {module.pathLabel}
+                  </p>
+                  <h3 className="mt-1 text-2xl font-black tracking-normal text-slate-950">
+                    {module.name}
+                  </h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-600">
+                    {module.description}
+                  </p>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="space-y-5">
+          <GameCard tone="amber">
+            <div className="flex items-start gap-3">
+              <IconFrame icon={Trophy} tone="amber" />
+              <div>
+                <Badge tone="amber">Journey</Badge>
+                <h2 className="mt-3 text-xl font-black tracking-normal text-slate-950">
+                  Next Milestones
+                </h2>
+              </div>
+            </div>
+            <div className="mt-5 space-y-3">
+              {nextMilestones.map((achievement) => (
+                <div
+                  key={achievement.id}
+                  className="rounded-md border border-amber-200 bg-white/80 p-3"
+                >
+                  <p className="font-black text-slate-950">{achievement.name}</p>
+                  <p className="mt-1 text-sm text-slate-600">{achievement.trigger}</p>
                 </div>
-                <p className="mt-2 text-sm leading-6 text-slate-600">
-                  {module.description}
-                </p>
-              </Link>
-            ))}
-          </div>
-          <p className="mt-4 text-sm text-slate-600">
-            This scaffold treats Work and Money as sample selected modules until
-            onboarding persistence is connected.
-          </p>
-        </Panel>
+              ))}
+            </div>
+          </GameCard>
 
-        <Panel title="Starter Module Catalog" eyebrow="Onboarding">
-          <div className="grid gap-2 sm:grid-cols-2">
-            {starterModules.map((module) => (
-              <div
-                key={module.id}
-                className="rounded-md border border-slate-200 bg-white p-3"
-              >
-                <p className="font-semibold text-slate-950">{module.name}</p>
-                <p className="mt-1 text-xs leading-5 text-slate-600">
-                  {module.status}
+          <GameCard tone="sky">
+            <div className="flex items-start gap-3">
+              <IconFrame icon={BellRing} tone="sky" />
+              <div>
+                <Badge tone="sky">Upcoming</Badge>
+                <h2 className="mt-3 text-xl font-black tracking-normal text-slate-950">
+                  Reminders
+                </h2>
+              </div>
+            </div>
+            <div className="mt-5 space-y-3">
+              {upcomingReminders.map((notification) => (
+                <div
+                  key={notification.id}
+                  className="rounded-md border border-sky-200 bg-white/80 p-3"
+                >
+                  <p className="font-black text-slate-950">{notification.label}</p>
+                  <p className="mt-1 text-sm text-slate-600">
+                    {notification.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </GameCard>
+
+          <GameCard tone="emerald">
+            <div className="flex gap-3">
+              <IconFrame icon={ShieldCheck} tone="emerald" />
+              <div>
+                <h2 className="font-black tracking-normal text-slate-950">
+                  Private by default
+                </h2>
+                <p className="mt-2 text-sm leading-6 text-slate-700">
+                  Life RPG uses the information you choose to enter to power your
+                  own dashboard, reminders, and milestones. No public rankings or
+                  comparison systems belong in this app.
                 </p>
               </div>
-            ))}
-          </div>
-        </Panel>
-      </section>
-
-      <section className="grid gap-6 lg:grid-cols-2">
-        <Panel title="Private Achievements" eyebrow="Progress">
-          <div className="space-y-3">
-            {starterAchievements.slice(0, 4).map((achievement) => (
-              <div
-                key={achievement.id}
-                className="rounded-md border border-slate-200 bg-slate-50 p-4"
-              >
-                <p className="font-bold text-slate-950">{achievement.name}</p>
-                <p className="mt-1 text-sm text-slate-600">
-                  {achievement.trigger}
-                </p>
-              </div>
-            ))}
-          </div>
-        </Panel>
-
-        <Panel title="Reminder Preferences" eyebrow="Notifications">
-          <div className="space-y-2">
-            {notificationTypes.slice(0, 5).map((notification) => (
-              <div
-                key={notification.id}
-                className="flex items-center justify-between gap-3 rounded-md border border-slate-200 bg-slate-50 p-3"
-              >
-                <span className="text-sm font-semibold text-slate-800">
-                  {notification.label}
-                </span>
-                <StatusPill tone="slate">Planned</StatusPill>
-              </div>
-            ))}
-          </div>
-        </Panel>
-      </section>
-
-      <section className="rounded-md border border-slate-200 bg-white p-6 shadow-sm">
-        <p className="max-w-4xl text-lg font-semibold leading-8 text-slate-950">
-          Your life data belongs to you. This app only uses the information you
-          choose to enter to power your dashboard, reminders, progress,
-          achievements, and rewards. We do not sell your personal data, use it
-          for public leaderboards, or share your private progress with other
-          users. You can edit or delete your tracked information at any time.
-        </p>
-        <Link
-          href="/privacy"
-          className="mt-5 inline-flex rounded-md border border-slate-300 px-4 py-3 text-sm font-bold text-slate-900 transition hover:border-emerald-500 hover:text-emerald-700"
-        >
-          Read Privacy Notes
-        </Link>
+            </div>
+          </GameCard>
+        </div>
       </section>
     </div>
   );

@@ -4,6 +4,8 @@ Life RPG is a privacy-first, game-style life management PWA. It helps users trac
 
 The app should feel like a self-improvement RPG for one person, not a social competition app. Progress, achievements, reminders, and rewards should be personal and private.
 
+The visual direction should feel like a polished life-sim command center: game-inspired, calm, personal, and easy to scan. Avoid making the app feel like technical documentation or a public competition product.
+
 ## Product Principles
 
 - Build as a PWA first, not a native mobile app.
@@ -12,6 +14,8 @@ The app should feel like a self-improvement RPG for one person, not a social com
 - Do not add leaderboards, public rankings, competitive scoring, or public comparison systems.
 - Do not add ads, analytics, tracking pixels, or unnecessary data collection.
 - Keep the MVP simple, maintainable, and beginner-friendly.
+- Use the main dashboard as the user's home base.
+- Keep primary navigation focused on Home, Modules, Journey, and Profile.
 
 ## User Promise
 

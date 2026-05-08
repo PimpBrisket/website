@@ -15,9 +15,10 @@ Life RPG modules are private life areas selected by the user during onboarding. 
 
 ## Current MVP State
 
-- Work has a placeholder page and starter data model.
-- Money has a placeholder page.
-- School, Fitness, Hobbies, Events, Pets, and Personal Hygiene are selectable in onboarding but not implemented as pages.
+- Work has a "Work Command Center" page and starter data model.
+- Money has a "Treasury Path" page and starter data model.
+- School, Fitness, Hobbies, Events, Pets, and Personal Hygiene are selectable in "Choose Your Paths" but not implemented as full pages.
+- The dashboard currently shows Work and Money as sample selected modules.
 
 ## Future Behavior
 

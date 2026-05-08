@@ -2,6 +2,7 @@
 
 ## Next
 
+- Review the redesigned UI in desktop and mobile browsers and tune spacing if needed.
 - Design Supabase schema for profiles, module preferences, work records, achievements, and notification preferences.
 - Implement real Supabase auth when project keys and redirect URLs are ready.
 - Persist onboarding module selections per user.
@@ -15,6 +16,7 @@
 - Connect private achievement unlock logic.
 - Add real notification scheduling after PWA install and permission behavior are reviewed.
 - Add data export/delete flows.
+- Replace static dashboard stats, milestone states, and reminder preferences with private persisted user data.
 
 ## Maybe
 

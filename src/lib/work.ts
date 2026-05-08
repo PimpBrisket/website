@@ -13,6 +13,16 @@ export const payCycles = ["Weekly", "Bi-weekly", "Monthly", "Custom"] as const;
 
 export type PayCycle = (typeof payCycles)[number];
 
+export const workSnapshot = {
+  company: "Add company",
+  title: "Add role",
+  status: "Currently Employed" satisfies JobStatus,
+  nextPayday: "Set payday",
+  nextShift: "Add next shift",
+  payRate: "Add rate",
+  summary: "Keep your work path, pay rhythm, and career wins in one private place.",
+};
+
 export const workProfileFields = [
   {
     id: "companyName",
@@ -57,6 +67,49 @@ export const workProfileFields = [
     placeholder: "",
   },
 ] as const;
+
+export const workSections = [
+  {
+    id: "overview",
+    label: "Overview",
+    summary: "Role, status, pay rhythm, and key account notes.",
+  },
+  {
+    id: "schedule",
+    label: "Schedule",
+    summary: "Upcoming shifts and workday reminders.",
+  },
+  {
+    id: "paychecks",
+    label: "Paychecks",
+    summary: "Payday rhythm, paycheck log, and pay-cycle notes.",
+  },
+  {
+    id: "career",
+    label: "Career",
+    summary: "Raises, promotions, benefits, and clean exits.",
+  },
+  {
+    id: "rewards",
+    label: "Rewards",
+    summary: "Private milestones earned from work progress.",
+  },
+] as const;
+
+export const workTimeline = [
+  {
+    title: "Next shift",
+    detail: "Add your work schedule to light this up.",
+  },
+  {
+    title: "Next payday",
+    detail: "Set a pay cycle and payday to track your money rhythm.",
+  },
+  {
+    title: "Career note",
+    detail: "Raises, promotions, and benefits will appear here later.",
+  },
+];
 
 export const workLogSections = [
   "Paycheck log",

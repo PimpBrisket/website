@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f6f7fb;
+  --background: #111827;
   --foreground: #172033;
 }
 
@@ -13,9 +13,11 @@
 }
 
 body {
-  background: var(--background);
+  background:
+    linear-gradient(180deg, #111827 0%, #182433 32%, #f2f5f2 32%, #f2f5f2 100%);
   color: var(--foreground);
   font-family: var(--font-sans);
+  min-height: 100vh;
 }
 
 button,
@@ -28,4 +30,22 @@ textarea {
 ::selection {
   background: #b7f7d2;
   color: #10261b;
+}
+
+a {
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+}
+
+input,
+select,
+textarea {
+  outline-color: #047857;
+}
+
+.command-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 34px 34px;
 }

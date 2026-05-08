@@ -32,3 +32,13 @@ The Work module tracks private job progress and work-related milestones. Keep th
 - Treat paycheck logs, raises, promotions, and benefits as simple private events first.
 - Achievement triggers can later read these private events.
 - Store work records per authenticated user once Supabase is configured.
+
+## Current Screen Structure
+
+- Hero summary for current role, status, next payday, next shift, and progress.
+- Status chips for all planned job statuses.
+- Overview section for role/profile fields.
+- Schedule section for simple upcoming work notes.
+- Paychecks section for future paycheck logs.
+- Career section for raises, promotions, benefits, and resignation details.
+- Rewards section for private Work milestones.

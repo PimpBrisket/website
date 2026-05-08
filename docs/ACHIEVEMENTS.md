@@ -21,4 +21,6 @@ Achievements are private personal milestones. They should encourage self-improve
 
 ## Current MVP State
 
-The scaffold includes a typed achievement placeholder list in `src/lib/achievements.ts` and a private achievements page at `/achievements`.
+The app presents achievements as the "Journey" / "Milestones" screen at `/achievements`. The typed milestone data lives in `src/lib/achievements.ts`.
+
+Current milestone states are visual only until real private event tracking exists.

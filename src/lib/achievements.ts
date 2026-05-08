@@ -1,10 +1,12 @@
+export type AchievementState = "locked" | "next" | "earned";
+
 export type Achievement = {
   id: string;
   name: string;
   module: "Work" | "Money" | "Global";
   trigger: string;
-  visibility: "private";
-  status: "placeholder";
+  privacy: "Private";
+  state: AchievementState;
 };
 
 export const starterAchievements: Achievement[] = [
@@ -12,56 +14,56 @@ export const starterAchievements: Achievement[] = [
     id: "first-check",
     name: "First Check",
     module: "Work",
-    trigger: "Logged first paycheck.",
-    visibility: "private",
-    status: "placeholder",
+    trigger: "Log your first paycheck.",
+    privacy: "Private",
+    state: "next",
   },
   {
     id: "raise-secured",
     name: "Raise Secured",
     module: "Work",
-    trigger: "Logged first raise.",
-    visibility: "private",
-    status: "placeholder",
+    trigger: "Record your first raise.",
+    privacy: "Private",
+    state: "locked",
   },
   {
     id: "promoted",
     name: "Promoted",
     module: "Work",
-    trigger: "Logged first promotion.",
-    visibility: "private",
-    status: "placeholder",
+    trigger: "Mark your first promotion.",
+    privacy: "Private",
+    state: "locked",
   },
   {
     id: "benefits-package",
     name: "Benefits Package",
     module: "Work",
-    trigger: "Logged first benefit.",
-    visibility: "private",
-    status: "placeholder",
+    trigger: "Add your first benefit.",
+    privacy: "Private",
+    state: "locked",
   },
   {
     id: "clean-exit",
     name: "Clean Exit",
     module: "Work",
-    trigger: "Resigned with two-weeks notice.",
-    visibility: "private",
-    status: "placeholder",
+    trigger: "Resign with two-weeks notice.",
+    privacy: "Private",
+    state: "locked",
   },
   {
     id: "paycheck-stacker",
     name: "Paycheck Stacker",
     module: "Work",
-    trigger: "Logged multiple paychecks.",
-    visibility: "private",
-    status: "placeholder",
+    trigger: "Build a paycheck history.",
+    privacy: "Private",
+    state: "locked",
   },
   {
     id: "company-veteran",
     name: "Company Veteran",
     module: "Work",
-    trigger: "Stayed at a job for a long period.",
-    visibility: "private",
-    status: "placeholder",
+    trigger: "Stay with a role for a long stretch.",
+    privacy: "Private",
+    state: "locked",
   },
 ];

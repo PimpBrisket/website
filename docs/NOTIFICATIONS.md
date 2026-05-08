@@ -2,6 +2,8 @@
 
 Notifications are placeholder-only in the MVP scaffold. Do not implement real push notifications until permissions, PWA install behavior, and backend scheduling are designed.
 
+The user-facing screen is called "Reminders" and is available at `/notifications`.
+
 ## Planned Reminder Types
 
 - You work today

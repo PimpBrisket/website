@@ -13,3 +13,15 @@
 - Installed `@supabase/supabase-js` for future auth/database work.
 - Prepared scaffold for `https://github.com/PimpBrisket/website.git`.
 - Verified `npm run lint`, `npm run typecheck`, and `npm run build`.
+
+## 2026-05-08 UI/UX Rework
+
+- Simplified global navigation to Home, Modules, Journey, and Profile.
+- Added game-style shared UI primitives, stat cards, badges, quest cards, progress bars, and icon frames.
+- Reworked the dashboard into a home-base command center with XP, focus quests, active modules, milestones, reminders, and privacy reassurance.
+- Reworked module onboarding into "Choose Your Paths" with visual module cards and selected state.
+- Reworked Work into a command center with summary HUD, status chips, path map, overview form, schedule, paychecks, career, and rewards sections.
+- Reworked Achievements into the Journey/Milestones screen.
+- Reworked Notifications into Reminders with grouped preference cards and polished PWA install copy.
+- Reworked Profile and Privacy pages to reduce technical placeholder language.
+- Added `lucide-react` for lightweight icon support.
